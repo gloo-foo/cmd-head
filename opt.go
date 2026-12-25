@@ -1,34 +1,24 @@
 package command
 
-// HeadLines sets the number of lines to output. Default: 10.
+import gloo "github.com/gloo-foo/framework"
+
+// Option is one setting of [Head]. The options are [HeadLines] and [HeadBytes].
+type Option = gloo.Option[Settings]
+
+// HeadLines is the number of leading lines to output (-n). Default: 10.
 type HeadLines int
 
-// HeadBytes sets the number of bytes to output (-c flag).
-// When set, the command collects all input and emits the first N bytes.
+// HeadBytes is the number of leading bytes to output, instead of lines (-c).
 type HeadBytes int
 
-// flags is the folded option set for a head run. The zero value selects the
-// default behavior: the first ten lines.
-type flags struct {
-	lines HeadLines
-	bytes HeadBytes
+// Settings is what the options of one [Head] call select.
+type Settings struct {
+	count   int
+	isBytes bool
 }
 
-// fold partitions opts: head's own option values are folded into the flag set,
-// and every other argument is passed through unchanged for the framework's
-// positional classifier.
-func fold(opts []any) (flags, []any) {
-	var f flags
-	rest := make([]any, 0, len(opts))
-	for _, o := range opts {
-		switch v := o.(type) {
-		case HeadLines:
-			f.lines = v
-		case HeadBytes:
-			f.bytes = v
-		default:
-			rest = append(rest, o)
-		}
-	}
-	return f, rest
-}
+// Configure selects n leading lines.
+func (n HeadLines) Configure(Settings) Settings { return Settings{count: int(n)} }
+
+// Configure selects n leading bytes.
+func (n HeadBytes) Configure(Settings) Settings { return Settings{count: int(n), isBytes: true} }

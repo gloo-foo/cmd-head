@@ -12,7 +12,10 @@ import (
 )
 
 // Head re-exports the constructor.
-func Head(opts ...any) gloo.Command[[]byte, []byte] { return command.Head(opts...) }
+func Head(options ...Option) gloo.Command[[]byte, []byte] { return command.Head(options...) }
+
+// Option is one setting of [Head].
+type Option = command.Option
 
 // Lines (-n) sets the number of leading lines to emit.
 type Lines = command.HeadLines
